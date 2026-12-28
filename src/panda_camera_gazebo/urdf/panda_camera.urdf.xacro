@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<!--
+  Combined model: Franka Emika Panda arm + Intel RealSense D435 camera,
+  ready for Gazebo (Classic) simulation.
+
+  - Panda description (inertial + transmissions + gazebo_ros2_control) is
+    reused from the installed panda_ros2_gazebo package (IFRA ros2_RobotSimulation).
+  - The D435 mesh/frames are reused from realsense2_description.
+  - A gazebo_ros_camera plugin (libgazebo_ros_camera.so) is attached so the
+    simulated camera publishes RGB + depth + point cloud.
+
+  Published topics (namespace=camera, camera_name=camera):
+      /camera/camera/image_raw          (color)
+      /camera/camera/depth/image_raw    (depth)
+      /camera/camera/camera_info        (color info)
+      /camera/camera/depth/camera_info  (depth info)
+      /camera/camera/points             (point cloud)
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="panda">
+
+  <!-- ================= PANDA ROBOT ================= -->
+  <!-- The macro internally includes the transmissions and the gazebo_ros2_control
+       plugin (EE_no="true" enables the gazebo plugin). -->
+  <xacro:include filename="$(find panda_ros2_gazebo)/urdf/panda_macro.urdf.xacro"/>
+  <xacro:panda prefix="" EE_no="true"/>
+
+  <!-- Fixed base: attach the robot to the Gazebo world -->
+  <link name="world"/>
+  <joint name="world_base_link_fixed" type="fixed">
+    <parent link="world"/>
+    <child link="panda_link0"/>
+  </joint>
+
+  <!-- ================= D435 CAMERA ================= -->
+  <!-- use_nominal_extrinsics=true creates the depth/color/infra optical frames,
+       which is what we want in simulation (no calibrated extrinsics published). -->
+  <xacro:include filename="$(find realsense2_description)/urdf/_d435.urdf.xacro"/>
+  <xacro:sensor_d435 parent="panda_hand" name="camera" use_nominal_extrinsics="true" add_plug="false">
+    <!-- Eye-in-hand camera mounted on TOP of the gripper, forward of the
+         fingertips, lens pointed along the grasp direction and tilted ~45 deg
+         down toward the table. roll=0 keeps it upright (no sideways tilt). -->
+    <origin xyz="0.05 -0.05 0.10" rpy="0 -0.7854 2.3562"/>
+  </xacro:sensor_d435>
+
+  <!-- ================= GAZEBO RGB-D CAMERA PLUGIN ================= -->
+  <gazebo reference="camera_link">
+    <sensor type="depth" name="camera">
+      <update_rate>30.0</update_rate>
+      <visualize>true</visualize>
+      <camera>
+        <horizontal_fov>1.518436449235066</horizontal_fov> <!-- 87 deg, D435 depth FOV -->
+        <image>
+          <width>640</width>
+          <height>480</height>
+          <format>R8G8B8</format>
+        </image>
+        <clip>
+          <near>0.05</near>
+          <far>10.0</far>
+        </clip>
+      </camera>
+      <plugin name="camera_controller" filename="libgazebo_ros_camera.so">
+        <ros>
+          <namespace>camera</namespace>
+        </ros>
+        <camera_name>camera</camera_name>
+        <frame_name>camera_color_optical_frame</frame_name>
+        <min_depth>0.05</min_depth>
+        <max_depth>10.0</max_depth>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+</robot>

@@ -1,0 +1,14 @@
+# colcon build artifacts (regenerated, never commit these)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
