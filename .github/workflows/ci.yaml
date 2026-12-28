@@ -25,7 +25,7 @@ jobs:
         shell: bash
         run: |
           source /opt/ros/humble/setup.bash
-          colcon build --packages-select panda_camera_gazebo
+          colcon build  --packages-up-to panda_camera_gazebo
 
       - name: Check Python scripts for syntax errors
         run: |
