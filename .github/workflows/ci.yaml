@@ -22,6 +22,7 @@ jobs:
           apt-get install -y python3-colcon-common-extensions
 
       - name: Build the package
+        shell: bash
         run: |
           source /opt/ros/humble/setup.bash
           colcon build --packages-select panda_camera_gazebo
