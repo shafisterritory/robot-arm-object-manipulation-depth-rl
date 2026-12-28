@@ -1,0 +1,31 @@
+name: CI
+
+# When to run: on every push to main, and on every pull request
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    container:
+      image: ros:humble-ros-base    # clean Ubuntu + ROS 2 Humble
+
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4     # downloads YOUR repo onto the runner
+
+      - name: Install build tools
+        run: |
+          apt-get update
+          apt-get install -y python3-colcon-common-extensions
+
+      - name: Build the package
+        run: |
+          source /opt/ros/humble/setup.bash
+          colcon build --packages-select panda_camera_gazebo
+
+      - name: Check Python scripts for syntax errors
+        run: |
+          python3 -m compileall src/panda_camera_gazebo/scripts
